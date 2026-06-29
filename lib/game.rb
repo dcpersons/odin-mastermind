@@ -1,42 +1,34 @@
-# Class for creating games of mastermind
+# Class for creating games of mastermind.
 class Game
   def initialize
     @winner = false
+    @turn = 0
+    @code = nil
+    @colors = %w[red blue green yellow pink white]
+    play_game
   end
 
   def self.new_game
-    game = Game.new
-    game.play_game
-  end
+    loop do
+      puts 'Would you like to guess a code or make a code? (Guess/code):'
+      game_mode = gets.chomp.downcase
+      Guessing.new if game_mode == 'guess'
+      Coding.new if game_mode == 'code'
+      break if %w[guess code].include?(game_mode)
 
-  def play_game
-    code = cpu_code
-    turn = guesses(code)
-    if @winner
-      win(turn)
-    else
-      lose(code)
+      puts 'Sorry, I didn\'t quite get that.'
     end
   end
 
-  def guesses(code)
-    12.times do |turn|
-      guess = fetch_guess
-      result = compare(guess, code)
-      print_result(result, turn)
-      return turn if @winner
-    end
+  def compare(guess)
+    filtered = find_exact(guess)
+    find_matches(filtered[0], filtered[1])
   end
 
-  def compare(guess, code)
-    filtered = find_exact(guess, code)
-    find_matches(filtered)
-  end
-
-  def find_exact(guess, code)
-    exact_matches = [guess.clone, code.clone]
+  def find_exact(guess)
+    exact_matches = [guess.clone, @code.clone]
     exact_matches[0].each_with_index do |guess_c, i|
-      if guess_c == code[i]
+      if guess_c == @code[i]
         exact_matches[1][i] = nil
         exact_matches[0][i] = 0
       end
@@ -44,44 +36,23 @@ class Game
     exact_matches
   end
 
-  def find_matches(filtered)
-    filtered[0].each_with_index do |guess, i|
-      if filtered[1].include?(guess)
-        filtered[1][i] = nil
-        filtered[0][i] = 1
+  def find_matches(filtered_guess, filtered_code)
+    filtered_guess.each_with_index do |guess, i|
+      if filtered_code.include?(guess)
+        filtered_code[i] = nil
+        filtered_guess[i] = 1
       elsif guess != 0
-        filtered[0][i] = 2
+        filtered_guess[i] = 2
       end
     end
-    filtered[0]
+    filtered_guess
   end
 
-  def print_result(result, turn)
+  def print_result(result)
     color_code = ['O'.colorize(:green), 'O'.colorize(:yellow), 'O'.colorize(:red)]
-    results = result.sort.map do |item|
-      color_code[item]
-    end
+    results = result.sort.map { |item| color_code[item] }
     puts 'Your results are:'
     puts results
-    puts 'Green means a color is in the right place, yellow means a color is '\
-    'correct but in the wrong place, and red means a color is incorrect'
-    if results.all?('O'.colorize(:green))
-      @winner = true
-    else
-      puts "You have #{11 - turn} guesses left."
-    end
-  end
-
-  def fetch_guess
-    loop do
-      puts 'Please guess 4 colors (possible colors: red, blue, green, yellow, pink, white)'
-      guess = gets.chomp.downcase.split
-      puts 'You guessed:'
-      put_guess(guess)
-      return guess if guess.length == 4
-
-      puts 'Sorry, I didn\'t quite get that.'
-    end
   end
 
   def put_guess(guess)
@@ -100,22 +71,6 @@ class Game
       when 'white'
         puts 'white'.colorize(:white)
       end
-    end
-  end
-
-  def win(turn)
-    puts "Congratulations, you got the code in #{turn + 1} guesses!"
-  end
-
-  def lose(code)
-    puts "You failed to guess the code in 12 tries. The code was #{code}"
-  end
-
-  def cpu_code
-    code = Array.new(4) { (rand * 6).to_i }
-    colors = %w[red blue green yellow pink white]
-    code.map do |n|
-      colors[n]
     end
   end
 end
