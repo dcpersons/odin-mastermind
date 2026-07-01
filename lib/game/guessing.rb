@@ -3,18 +3,18 @@ class Guessing < Game
   def play_game
     @code = cpu_code
     guesses
-    if @winner
-      win
-    else
-      lose
-    end
+    win if @winner
+    lose unless @winner
   end
 
   def guesses
     12.times do
+      puts "You have #{12 - @turn} guesses left."
       guess = fetch_guess
       result = compare(guess)
-      print_result(result)
+      put_guess(guess)
+      put_result(result)
+      @winner = true if result.all?(0)
       @turn += 1
       break if @winner
     end
@@ -24,12 +24,15 @@ class Guessing < Game
     loop do
       puts 'Please guess 4 colors (possible colors: red, blue, green, yellow, pink, white)'
       guess = gets.chomp.downcase.split
-      puts 'You guessed:'
-      put_guess(guess)
       return guess if guess.length == 4
 
       puts 'Sorry, I didn\'t quite get that.'
     end
+  end
+
+  def put_guess(guess)
+    puts 'You guessed:'
+    super
   end
 
   def cpu_code
@@ -41,7 +44,7 @@ class Guessing < Game
   end
 
   def win
-    puts "Congratulations, you got the code in #{@turn + 1} guesses!"
+    puts "Congratulations, you got the code in #{@turn} guesses!"
   end
 
   def lose

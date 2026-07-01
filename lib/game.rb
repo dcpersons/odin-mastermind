@@ -39,7 +39,7 @@ class Game
   def find_matches(filtered_guess, filtered_code)
     filtered_guess.each_with_index do |guess, i|
       if filtered_code.include?(guess)
-        filtered_code[i] = nil
+        filtered_code[filtered_code.index(guess)] = nil
         filtered_guess[i] = 1
       elsif guess != 0
         filtered_guess[i] = 2
@@ -48,7 +48,7 @@ class Game
     filtered_guess
   end
 
-  def print_result(result)
+  def put_result(result)
     color_code = ['O'.colorize(:green), 'O'.colorize(:yellow), 'O'.colorize(:red)]
     results = result.sort.map { |item| color_code[item] }
     puts 'Your results are:'
